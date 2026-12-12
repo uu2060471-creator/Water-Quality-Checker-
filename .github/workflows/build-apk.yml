@@ -15,14 +15,16 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - run: mkdir -p www && cp index.html www/index.html
+      - run: mkdir -p www assets && cp index.html www/index.html && cp icon-only.png icon-foreground.png icon-background.png splash.png splash-dark.png assets/
       - run: npm install
+      - run: npm install --save-dev @capacitor/assets
       - run: npx cap add android
+      - run: npx capacitor-assets generate --android
       - run: npx cap sync android
       - name: Build debug APK
         working-directory: android
         run: chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: AquaCheck-AI-apk
+          name: WaterQualityChecker-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
