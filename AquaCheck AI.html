@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AquaCheck AI</title>
+<meta name="claude:search" content="AquaCheck AI is a water quality analyzer app. Connect a simulated ESP32 sensor, auto-detect the water sample type, watch live pH, TDS and turbidity gauges, see acidic or basic and a drinkable verdict, then save history, view trend charts and ask Aqua AI. Looks like a fintech-style aqua dashboard.">
+<style>
+:root{--bg:#eef7fb;--card:#fff;--tx:#0b2a3a;--mut:#5c7686;--pr:#0891b2;--ok:#16a34a;--wn:#d97706;--bd:#dc2626;--na:#94a3b8;--bd2:#d9e8ef;--g:linear-gradient(135deg,#0ea5e9,#14b8a6);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#071a24;--card:#0e2b3a;--tx:#e6f4fa;--mut:#8fb0c0;--bd2:#1b4155;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#071a24;--card:#0e2b3a;--tx:#e6f4fa;--mut:#8fb0c0;--bd2:#1b4155;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+#app{display:flex;min-height:100vh}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--bd2);z-index:5;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;background:none;border:0;color:var(--mut);padding:10px 2px;font-size:11px;cursor:pointer}nav button span{display:block;font-size:20px}
+nav button.on{color:var(--pr);font-weight:700}
+main{flex:1;padding:16px 16px 90px;max-width:900px;margin:0 auto;width:100%}
+@media(min-width:800px){nav{position:sticky;top:0;flex-direction:column;width:200px;height:100vh;border-top:0;border-right:1px solid var(--bd2);padding:20px 8px}nav button{text-align:left;padding:12px;font-size:14px;border-radius:12px}nav button span{display:inline;margin-right:8px}nav button.on{background:var(--bd2)}main{padding-bottom:30px}}
+h1,h2,h3{margin:0}h2{font-size:18px;margin:18px 0 10px}.mut{color:var(--mut);font-size:13px}
+.card{background:var(--card);border:1px solid var(--bd2);border-radius:20px;padding:16px;box-shadow:0 4px 18px rgba(8,100,140,.08);margin-bottom:12px}
+.hero{background:var(--g);color:#fff;border:0;position:relative;overflow:hidden}.hero .mut{color:#e0fbff}
+.wave{position:absolute;right:-30px;bottom:-40px;width:200px;height:200px;border-radius:40%;background:rgba(255,255,255,.18);animation:sp 9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.btn{background:var(--g);color:#fff;border:0;border-radius:14px;padding:12px 18px;font-size:15px;font-weight:600;cursor:pointer}.btn.s{background:var(--card);color:var(--pr);border:1px solid var(--pr)}.btn.w{background:#fff;color:#0369a1}.btn.r{background:var(--bd)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.cat{cursor:pointer;border-left:5px solid var(--c)}.cat b{display:block}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700;color:#fff}
+.ok{background:var(--ok)}.wn{background:var(--wn)}.bd{background:var(--bd)}.na{background:var(--na)}
+.demo{background:#7c3aed;color:#fff;font-size:10px;padding:2px 7px;border-radius:6px;font-weight:700;vertical-align:middle}
+.gauge{text-align:center}.gauge svg{width:100%;max-width:170px}.gv{font-size:24px;font-weight:800;margin-top:-34px}
+.bar{height:8px;background:var(--bd2);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--g);transition:width .3s}
+.verdict{border-radius:20px;padding:18px;color:#fff;text-align:center;margin-bottom:12px}.verdict h2{margin:4px 0;font-size:24px}
+.drop{width:70px;height:70px;margin:auto;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--g);animation:pl 1.6s ease-in-out infinite}
+@keyframes pl{50%{transform:rotate(-45deg) scale(1.12);opacity:.8}}
+.dev{display:flex;justify-content:space-between;align-items:center;padding:12px;border:1px solid var(--bd2);border-radius:14px;margin:8px 0;cursor:pointer}
+select,input{background:var(--card);color:var(--tx);border:1px solid var(--bd2);border-radius:12px;padding:10px;font-size:14px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:640px;max-height:88vh;overflow:auto;border-radius:24px 24px 0 0;padding:16px}
+.msg{padding:10px 12px;border-radius:14px;margin:6px 0;font-size:14px;line-height:1.45;max-width:92%}.msg.u{background:var(--g);color:#fff;margin-left:auto}.msg.a{background:var(--card);border:1px solid var(--bd2)}
+.chip{border:1px solid var(--pr);color:var(--pr);background:none;border-radius:99px;padding:6px 12px;font-size:13px;cursor:pointer;margin:3px 3px 0 0}
+svg text{fill:var(--mut);font-size:10px}
+@media print{nav,main>*:not(.rep),.ov .btn,.noprint{display:none!important}.ov{position:static;background:none}.sheet{max-height:none;overflow:visible}}
+</style></head><body><div id="app"></div>
+<script>
+const $=s=>document.querySelector(s);
+const CATS={
+drinking:{n:"Drinking / Pure water",i:"💧",c:"#0ea5e9",ph:[6.5,8.5],tds:500,tu:5,p:[7.3,210,0.7],d:"Reference: drinking-water screening limits"},
+waste:{n:"Wastewater",i:"🏭",c:"#92400e",ph:[6,9],tds:2100,tu:10,p:[6.4,1450,38],d:"Treatment & reuse screening"},
+lake:{n:"Lake water",i:"🏞️",c:"#14b8a6",ph:[6.5,9],tds:1000,tu:25,p:[8.2,420,14],d:"Lake quality & pollution warning"},
+river:{n:"River water",i:"🌊",c:"#0284c7",ph:[6.5,8.5],tds:500,tu:20,p:[7.6,300,9],d:"Surface water screening"},
+bore:{n:"Borewell water",i:"🕳️",c:"#6366f1",ph:[6.5,8.5],tds:1000,tu:5,p:[7.0,780,2.5],d:"Groundwater screening"},
+rain:{n:"Rainwater",i:"🌧️",c:"#38bdf8",ph:[5.6,8.5],tds:50,tu:5,p:[5.8,18,1.2],d:"Harvested rain screening"},
+ind:{n:"Industrial water",i:"⚙️",c:"#ef4444",ph:[6,9],tds:2000,tu:10,p:[5.2,1800,45],d:"Effluent / process water screening"}};
+const DRINK={ph:[6.5,8.5],tds:500,tu:5};
+const NONPOT=["waste","ind"];
+let S={tab:"home",dev:null,scan:0,conn:0,run:null,res:null,hist:[],name:"Guest",filter:"all",ov:null,chat:[],cal:[0,0,0],devs:[]};
+try{S.hist=JSON.parse(localStorage.getItem("aq_h")||"null");S.name=localStorage.getItem("aq_n")||"Guest";const t=localStorage.getItem("aq_t");if(t)document.documentElement.dataset.theme=t}catch(e){}
+if(!S.hist){S.hist=[];const k=Object.keys(CATS);for(let i=0;i<8;i++){const c=k[i%k.length],p=CATS[c].p;S.hist.push(mk(c,p[0]+(Math.random()-.5)*.8,p[1]*(.85+Math.random()*.3),p[2]*(.8+Math.random()*.4),Date.now()-(8-i)*864e5))}save()}
+function mk(cat,ph,tds,tu,ts){return{id:"AQ-"+Math.floor(Math.random()*9e4+1e4),cat,ph:+ph.toFixed(2),tds:Math.round(tds),tu:+tu.toFixed(1),ts:ts||Date.now(),demo:true}}
+function save(){try{localStorage.setItem("aq_h",JSON.stringify(S.hist))}catch(e){}}
+const st=(v,lo,hi)=>v>=lo&&v<=hi?"ok":(v>=lo*.9&&v<=hi*1.1?"wn":"bd");
+const st2=(v,m)=>v<=m?"ok":v<=m*1.25?"wn":"bd";
+const L={ok:"Within configured limits",wn:"Elevated – caution",bd:"Outside configured limits",na:"Unavailable"};
+const col=s=>s=="ok"?"var(--ok)":s=="wn"?"var(--wn)":s=="bd"?"var(--bd)":"var(--na)";
+function medium(ph){return ph<6.5?["Acidic","bd"]:ph>7.5?["Basic (alkaline)",ph>8.5?"bd":"wn"]:["Neutral","ok"]}
+function analyze(r){
+const C=CATS[r.cat],pa=st(r.ph,...C.ph),ta=st2(r.tds,C.tds),ua=st2(r.tu,C.tu);
+const dp=st(r.ph,...DRINK.ph),dt=st2(r.tds,DRINK.tds),du=st2(r.tu,DRINK.tu),ds=[dp,dt,du];
+let v,vc,vt;
+if(NONPOT.includes(r.cat)||ds.includes("bd")){v="NOT DRINKABLE";vc="bd";vt=NONPOT.includes(r.cat)?"This sample type is a non-potable source and must not be consumed.":"One or more readings are outside drinking-water reference limits."}
+else if(ds.includes("wn")){v="USE CAUTION";vc="wn";vt="Some readings are close to or slightly above drinking limits."}
+else{v="LOOKS DRINKABLE (screening only)";vc="ok";vt="Measured parameters are within the selected reference limits. Potability has not been established."}
+const m=medium(r.ph),recs=[];
+if(pa!="ok")recs.push(r.ph<C.ph[0]?"pH is below the configured range (acidic). Verify sensor calibration, then retest. Source investigation is better than adding chemicals.":"pH is above the configured range (alkaline). Verify calibration and retest.");
+if(ta!="ok")recs.push("TDS is above the configured limit. TDS is a combined measure and does not identify individual minerals or contaminants; consider lab ion testing.");
+if(ua!="ok")recs.push("Turbidity is elevated. Cloudiness can come from suspended particles; it does not by itself reveal what they are. Camera-free sensor values need calibration for NTU accuracy.");
+if(r.cat=="waste")recs.push("For reuse screening, also test BOD/COD, nitrogen, phosphorus and pathogens at an accredited lab.");
+if(r.cat=="lake"||r.cat=="river")recs.push("Track this location over time and test for nutrients and microbes if warnings repeat.");
+recs.push("For drinking water, microbiological tests and chemical tests (heavy metals, pesticides, nitrate) are required before concluding it is safe.");
+return{pa,ta,ua,v,vc,vt,m,recs,params:[["pH",r.ph,"",pa,C.ph[0]+"–"+C.ph[1]],["TDS",r.tds,"ppm",ta,"≤ "+C.tds],["Turbidity",r.tu,"NTU",ta=="x"?"na":ua,"≤ "+C.tu]]}}
+function fixes(x){const f=[];
+if(NONPOT.includes(x.cat))return[["🚫 Not a drinking source","Wastewater and industrial water can’t be made drinkable with home treatment. It needs a full treatment plant and lab validation. Use a different source for drinking."]];
+if(x.ph<DRINK.ph[0])f.push(["🔻 Acidic → raise pH toward 6.5–8.5","1) If the acidity is from dissolved CO₂, aeration can help. 2) A neutralizing filter (calcite / calcium carbonate media), sized and installed by a plumber or water-treatment professional, is the standard fix. 3) Acidic water can dissolve metals from pipes, so test for lead and copper. Avoid guessing with baking soda or soda ash."]);
+if(x.ph>DRINK.ph[1])f.push(["🔺 Basic → lower pH toward 6.5–8.5","1) Find the cause with a lab test (carbonates, hardness, lime or cement leaching). 2) Reverse osmosis or distillation lowers pH-driving minerals; ion-exchange systems should be chosen from a lab analysis. 3) Acid dosing is for professionals or utilities only. Don’t add vinegar, lemon or chemicals by guesswork."]);
+if(x.tds>DRINK.tds)f.push(["🧂 High TDS → reduce dissolved solids","Reverse osmosis, distillation, or blending with low-TDS water. Boiling does not reduce TDS (it concentrates it). A lab ion test shows which dissolved substances are responsible."]);
+if(x.tu>DRINK.tu)f.push(["🌫️ Turbid → remove particles, then disinfect","Let the water settle, then pass it through a sediment filter (e.g. 5 → 1 micron). Filtering does not guarantee germs are gone, so disinfect afterwards: boil at a rolling boil for at least 1 minute, or use a certified UV / chlorination method per the manufacturer and local health authority."]);
+if(!f.length)f.push(["✅ No pH/TDS/turbidity treatment indicated","These three readings are within drinking screening limits. Disinfection and lab tests for microbes, heavy metals and pesticides are still advised."]);
+f.push(["🔁 After any treatment","Retest with a calibrated sensor, then confirm with an accredited lab (microbiological and chemical) before drinking. Treatment improves the readings but does not by itself establish potability."]);return f}
+function fixPts(x){const P=(h,a)=>`<p style="margin:12px 0 4px"><b>${h}</b></p>`+a.map(t=>`<p class=mut style="margin:4px 0">• ${t}</p>`).join("");let o="";
+if(NONPOT.includes(x.cat))return P("🚫 Not a drinking source",["Home treatment can’t make wastewater or industrial water drinkable.","It needs a full treatment plant and lab validation.","Use a different source for drinking."]);
+if(x.ph<DRINK.ph[0])o+=P(`🔻 pH ${x.ph} – Acidic: how to bring it up to 6.5–8.5`,["Retest with a calibrated sensor to confirm the reading.","Check the source: rain, dissolved CO₂, organic matter or corroding pipes.","Aerate the water (pour between clean containers or use an aerator) to release CO₂, then retest.","Install a neutralizing filter (calcite / calcium carbonate) fitted by a plumber.","Or use reverse osmosis with a remineralization cartridge.","Test for lead and copper, since acidic water dissolves pipe metals.","Don’t add baking soda or other chemicals by guesswork."]);
+else if(x.ph>DRINK.ph[1])o+=P(`🔺 pH ${x.ph} – Basic: how to bring it down to 6.5–8.5`,["Retest with a calibrated sensor to confirm the reading.","Find the cause with a lab test: carbonates, hardness, lime or cement leaching.","Use reverse osmosis or distillation to remove the minerals driving high pH.","Use an ion-exchange system only if chosen from a lab analysis.","Acid dosing is for professionals or utilities only.","Don’t add vinegar, lemon or chemicals by guesswork."]);
+else o+=P(`✅ pH ${x.ph} – ${medium(x.ph)[0]}`,["pH is within 6.5–8.5, so no pH correction is needed."]);
+if(x.tds>DRINK.tds)o+=P(`🧂 TDS ${x.tds} ppm – High: how to reduce it`,["Use reverse osmosis or distillation.","Or blend with low-TDS water.","Boiling does not lower TDS; it concentrates it.","A lab ion test shows which dissolved substances are responsible."]);
+if(x.tu>DRINK.tu)o+=P(`🌫️ Turbidity ${x.tu} NTU – High: how to clear it`,["Let the water settle, then pour off the clear top.","Pass it through a sediment filter (about 5 → 1 micron).","Then disinfect: boil at a rolling boil for at least 1 minute, or use a certified UV or chlorination method."]);
+o+=P("🔁 After treatment",["Retest with the sensor, then confirm with an accredited lab (microbes and chemicals) before drinking.","Treatment improves readings but doesn’t by itself establish potability."]);return o}
+function fixCard(x){return`<div class=card><b>How to make it drinkable</b>${fixes(x).map(r=>`<p style="margin:10px 0 2px"><b>${r[0]}</b></p><p class=mut style="margin:0">${r[1]}</p>`).join("")}</div>`}
+function gauge(id,val,min,max,sc){const f=Math.max(0,Math.min(1,(val-min)/(max-min)));return`<div class=gauge><svg viewBox="0 0 120 70"><path d="M10 62A50 50 0 0 1 110 62" fill=none stroke="var(--bd2)" stroke-width=10 stroke-linecap=round /><path id="${id}a" d="M10 62A50 50 0 0 1 110 62" fill=none stroke="${sc}" stroke-width=10 stroke-linecap=round stroke-dasharray=157 stroke-dashoffset="${157*(1-f)}" /></svg><div class=gv id="${id}v">${val==null?"–":val}</div></div>`}
+function upG(id,val,min,max,t){const f=Math.max(0,Math.min(1,(val-min)/(max-min)));$("#"+id+"a").style.strokeDashoffset=157*(1-f);$("#"+id+"v").textContent=val.toFixed(t)}
+const fd=t=>new Date(t).toLocaleString([],{dateStyle:"medium",timeStyle:"short"});
+function render(){
+const T=[["home","🏠","Home"],["test","🧪","Test"],["ana","📈","Analytics"],["hist","🗂️","History"],["prof","👤","Profile"]];
+$("#app").innerHTML=`<nav>${T.map(t=>`<button class="${S.tab==t[0]?"on":""}" onclick="go('${t[0]}')"><span>${t[1]}</span>${t[2]}</button>`).join("")}</nav><main>${V[S.tab]()}</main>${S.ov?ovl():""}`}
+function go(t){S.tab=t;S.ov=null;render();scrollTo(0,0)}
+const V={
+home(){const h=new Date().getHours(),g=h<12?"Good morning":h<18?"Good afternoon":"Good evening",ok=S.hist.filter(x=>analyze(x).vc=="ok").length;
+return`<div class="card hero"><div class=wave></div><div class=mut>💧 AquaCheck AI</div><h1>${g}, ${S.name}</h1><p class=mut>${S.dev?"Device connected · "+S.dev+" ":"No device connected · "}<span class=demo>DEMO</span></p><div class=row><button class="btn w" onclick="go('test')">${S.dev?"Start New Test":"Connect Device"}</button><button class="btn w" onclick="openAI()">Ask Aqua AI</button></div></div>
+<div class=grid><div class=card><div class=mut>Tests saved</div><h1>${S.hist.length}</h1></div><div class=card><div class=mut>Screened OK</div><h1>${ok}</h1></div><div class=card><div class=mut>Connection</div><h3>${S.dev?"🟢 Online":"⚪ Offline"}</h3></div></div>
+<h2>Sample categories</h2><div class=grid>${Object.entries(CATS).map(([k,c])=>`<div class="card cat" style="--c:${c.c}" onclick="info('${k}')"><span style="font-size:26px">${c.i}</span><b>${c.n}</b><span class=mut>${c.d}</span></div>`).join("")}</div>
+<h2>Recent results</h2>${S.hist.slice(-4).reverse().map(row).join("")||"<p class=mut>No tests yet.</p>"}`},
+test(){
+if(S.res)return resView(S.res,true);
+if(S.run)return live();
+if(!S.dev)return`<h2 style="margin-top:0">Connect your AquaCheck sensor</h2><div class="card"><div class="drop"></div><p class=mut style="text-align:center">Real Bluetooth (ESP32 BLE) isn’t available in this preview. Connection and readings below are a clearly labeled <span class=demo>DEMO</span> simulation. The device layer is isolated in <code>Device</code> for a later BLE swap.</p>
+<div style="text-align:center"><button class=btn onclick="scan()">${S.scan==1?"Searching…":"Search for devices"}</button></div>
+${S.scan==2?S.devs.map(d=>`<div class=dev onclick="conn('${d[0]}')"><div><b>${d[0]}</b> <span class=demo>DEMO</span><div class=mut>Signal ${"▂▄▆█".slice(0,d[1])} · ${d[1]*25}%</div></div><span class="pill ok">${S.conn?"Connecting…":"Connect"}</span></div>`).join(""):""}${S.err?`<p style="color:var(--bd)">${S.err}</p>`:""}</div>`;
+return`<div class=card style="text-align:center"><h2 style="margin-top:0">${S.dev} connected</h2><p class=mut>🔋 87% · Sensors: pH ✔ TDS ✔ Turbidity ✔ <span class=demo>DEMO</span></p><button class=btn onclick="startTest()">Start test (auto-detect sample)</button> <button class="btn s" onclick="S.dev=null;render()">Disconnect</button></div>`},
+ana(){const f=S.filter,d=S.hist.filter(x=>f=="all"||x.cat==f).slice(-12);
+const ch=(k,t,u)=>{if(d.length<2)return"";const v=d.map(x=>x[k]),mn=Math.min(...v),mx=Math.max(...v)||1,r=mx-mn||1,pts=v.map((y,i)=>[20+i*(280/(v.length-1)),90-(y-mn)/r*70]);return`<div class=card><b>${t}</b> <span class=mut>${u}</span><svg viewBox="0 0 320 110" width=100%><polyline fill=none stroke="var(--pr)" stroke-width=3 points="${pts.map(p=>p.join(",")).join(" ")}"/>${pts.map(p=>`<circle cx=${p[0]} cy=${p[1]} r=3.5 fill="var(--pr)"/>`).join("")}<text x=2 y=20>${mx.toFixed(1)}</text><text x=2 y=92>${mn.toFixed(1)}</text></svg></div>`};
+return`<h2 style="margin-top:0">Analytics</h2>${fsel()}${d.length<2?"<p class=mut>Need at least 2 saved tests in this filter.</p>":ch("ph","pH trend","")+ch("tds","TDS trend","ppm")+ch("tu","Turbidity trend","NTU")}<p class=mut>Includes <span class=demo>DEMO</span> sample history.</p>`},
+hist(){const d=S.hist.filter(x=>S.filter=="all"||x.cat==S.filter).slice().reverse();return`<h2 style="margin-top:0">History</h2>${fsel()}${d.map(row).join("")||"<p class=mut>Nothing here.</p>"}`},
+prof(){return`<h2 style="margin-top:0">Profile & settings</h2><div class=card><b>Your name</b><div class=row style="margin-top:8px"><input id=nm value="${S.name}"><button class=btn onclick="S.name=$('#nm').value||'Guest';try{localStorage.setItem('aq_n',S.name)}catch(e){}render()">Save</button></div></div>
+<div class=card><b>Theme</b><div class=row style="margin-top:8px"><button class="btn s" onclick="theme('light')">☀️ Light</button><button class="btn s" onclick="theme('dark')">🌙 Dark</button></div></div>
+<div class=card><b>Sensor calibration (guided)</b><p class=mut>Rinse probe with distilled water, then immerse in each buffer until stable and confirm. No calibration values are fabricated; real calibration needs a connected device.</p>${["pH 4.01 buffer","pH 7.00 buffer","pH 10.01 buffer"].map((b,i)=>`<label style="display:block;margin:6px 0"><input type=checkbox ${S.cal[i]?"checked":""} onchange="S.cal[${i}]=this.checked"> ${b} measured</label>`).join("")}<p class=mut>Status: <b>${S.cal.every(x=>x)?"Steps confirmed (demo)":"Calibration not performed"}</b></p></div>
+<div class=card><b>Reference limits</b><p class=mut>${Object.values(CATS).map(c=>`${c.i} ${c.n}: pH ${c.ph.join("–")}, TDS ≤ ${c.tds} ppm, turbidity ≤ ${c.tu} NTU`).join("<br>")}</p></div>
+<div class=card><b>Data</b><div class=row style="margin-top:8px"><button class="btn r" onclick="if(confirm)S.hist=[];save();render()">Clear history</button></div></div>`}};
+function fsel(){return`<select onchange="S.filter=this.value;render()"><option value=all>All categories</option>${Object.entries(CATS).map(([k,c])=>`<option value=${k} ${S.filter==k?"selected":""}>${c.n}</option>`).join("")}</select><div style="height:10px"></div>`}
+function row(x){const a=analyze(x),c=CATS[x.cat];return`<div class="card cat" style="--c:${c.c}" onclick="view('${x.id}')"><div class=row style="justify-content:space-between"><div><b>${c.i} ${c.n}</b> <span class=demo>DEMO</span><div class=mut>${x.id} · ${fd(x.ts)}</div><div class=mut>pH ${x.ph} · TDS ${x.tds} · ${x.tu} NTU</div></div><span class="pill ${a.vc}">${a.v.split(" (")[0]}</span></div></div>`}
+function view(id){S.res=S.hist.find(x=>x.id==id);S.fromH=1;S.tab="test";render()}
+const Device={scan:()=>new Promise(r=>setTimeout(()=>r([["AquaCheck-ESP32",4],["AquaCheck-Lab-02",2]]),1800)),connect:n=>new Promise((r,j)=>setTimeout(()=>Math.random()<.05?j("Connection failed. Try again."):r(n),1500)),
+detect(){const k=Object.keys(CATS);return k[Math.floor(Math.random()*k.length)]}};
+async function scan(){S.scan=1;S.err="";render();S.devs=await Device.scan();S.scan=2;render()}
+async function conn(n){if(S.conn)return;S.conn=1;render();try{await Device.connect(n);S.dev=n;S.conn=0;S.err="";startTest()}catch(e){S.conn=0;S.err=e;render()}}
+function startTest(){const cat=Device.detect(),p=CATS[cat].p,j=[(Math.random()-.5)*.5,(Math.random()-.5)*.1,(Math.random()-.5)*.2];
+S.run={cat,t:0,pause:0,fin:[p[0]*1+j[0],p[1]*(1+j[1]),Math.max(.1,p[2]*(1+j[2]))],ini:[7,0,0],cur:[7,0,0]};S.res=null;S.tab="test";render();
+clearInterval(S.iv);S.iv=setInterval(tick,250)}
+function tick(){const r=S.run;if(!r||r.pause)return;r.t+=.25;const k=Math.exp(-r.t/2.6);
+for(let i=0;i<3;i++)r.cur[i]=r.fin[i]+(r.ini[i]-r.fin[i])*k+(Math.random()-.5)*[.04,2,.05][i]*(k+.2);
+if(!$("#phv"))return;upG("ph",r.cur[0],0,14,2);upG("tds",r.cur[1],0,Math.max(600,CATS[r.cat].tds*1.5),0);upG("tu",r.cur[2],0,Math.max(10,CATS[r.cat].tu*2),1);
+$("#el").textContent=r.t.toFixed(0)+"s";$("#pg").style.width=Math.min(100,r.t/10*100)+"%";
+$("#stab").textContent=r.t>=9?"Stable ✔":"Stabilizing…";
+if(r.t>=2){const m=medium(r.cur[0]);$("#med").innerHTML=`pH medium: <span class="pill ${m[1]}">${m[0]}</span>`}
+if(r.t>=10){clearInterval(S.iv);const x=mk(r.cat,r.fin[0],r.fin[1],r.fin[2]);S.res=x;S.run=null;S.fromH=0;render()}}
+function live(){const r=S.run,c=CATS[r.cat];return`<div class="card hero"><div class=wave></div><span class=demo>DEMO READINGS</span><h2 style="margin:6px 0">${c.i} Detected: ${c.n}</h2><div class=mut>Auto-detected from simulated sensor signature · Elapsed <b id=el>0s</b> · <span id=stab>Stabilizing…</span></div><div class=bar style="margin-top:10px"><i id=pg style="width:0"></i></div></div>
+<div class=card><div id=med style="text-align:center;margin-bottom:6px" class=mut>Reading pH…</div><div class=grid><div><div class=mut style="text-align:center">pH</div>${gauge("ph",7,0,14,"#0ea5e9")}</div><div><div class=mut style="text-align:center">TDS (ppm)</div>${gauge("tds",0,0,600,"#14b8a6")}</div><div><div class=mut style="text-align:center">Turbidity (NTU)</div>${gauge("tu",0,0,10,"#6366f1")}</div></div></div>
+<div class=row><button class="btn s" onclick="S.run.pause=!S.run.pause;this.textContent=S.run.pause?'Resume':'Pause'">Pause</button><button class="btn r" onclick="clearInterval(S.iv);S.run=null;render()">Cancel</button></div>`}
+function resView(x,full){const a=analyze(x),c=CATS[x.cat],vcol=col(a.vc),saved=S.hist.some(h=>h.id==x.id);
+return`<div class=verdict style="background:${vcol}"><div style="font-size:34px">${a.vc=="ok"?"✅":a.vc=="wn"?"⚠️":"🚫"}</div><div>${c.i} ${c.n} <span class=demo>DEMO</span></div><h2>${a.v}</h2><div style="font-size:14px">${a.vt}</div></div>
+<div class=card><b>pH medium:</b> <span class="pill ${a.m[1]}">${a.m[0]}</span> <span class=mut>(pH ${x.ph})</span></div>
+<div class=grid>${a.params.map(p=>`<div class="card" style="border-top:5px solid ${col(p[3])}"><div class=mut>${p[0]}</div><h1>${p[1]} <small class=mut>${p[2]}</small></h1><span class="pill ${p[3]}">${L[p[3]]}</span><div class=mut style="margin-top:6px">Limit: ${p[4]}</div></div>`).join("")}</div>
+<div class=card><b>Recommendations</b>${fixPts(x)}<p style="margin:12px 0 4px"><b>📋 General notes</b></p>${a.recs.slice(-1).map(r=>`<p class=mut style="margin:4px 0">• ${r}</p>`).join("")}</div>
+<div class=card><p class=mut style="margin:0">Colors describe the configured criteria for this category, not universal water safety. Drinking verdict is a screening using pH 6.5–8.5, TDS ≤ 500 ppm, turbidity ≤ 5 NTU only; microbiological and chemical lab tests are still required.<br>${x.id} · ${fd(x.ts)} · Mode: Demo (simulated)</p></div>
+<div class=row>${saved?"":`<button class=btn onclick="S.hist.push(S.res);save();S.res=null;go('hist')">Save result</button>`}<button class="btn s" onclick="S.ov='rep';render()">Export PDF</button><button class="btn s" onclick="openAI()">Ask Aqua AI</button><button class="btn s" onclick="cmp()">Compare</button><button class="btn s" onclick="S.res=null;S.run=null;if(S.fromH){go('hist')}else{startTest()}">${S.fromH?"Back":"New test"}</button>${saved&&S.fromH?`<button class="btn r" onclick="S.hist=S.hist.filter(h=>h.id!='${x.id}');save();S.res=null;go('hist')">Delete</button>`:""}</div><div id=cmpb></div>`}
+function cmp(){const x=S.res,p=S.hist.filter(h=>h.cat==x.cat&&h.id!=x.id).pop();$("#cmpb").innerHTML=p?`<div class=card style="margin-top:12px"><b>Compared with ${p.id}</b><p class=mut>pH ${p.ph} → ${x.ph} · TDS ${p.tds} → ${x.tds} · Turbidity ${p.tu} → ${x.tu}</p></div>`:`<p class=mut>No earlier sample in this category to compare.</p>`}
+function info(k){S.ov="cat:"+k;render()}
+function ovl(){const o=S.ov;
+if(o=="rep"){const x=S.res,a=analyze(x),c=CATS[x.cat];return`<div class=ov onclick="if(event.target==this){S.ov=null;render()}"><div class="sheet rep"><h2 style="margin-top:0">💧 AquaCheck AI – Water Report</h2><p class=mut>Sample ${x.id} · ${c.n} · ${fd(x.ts)}<br>Testing mode: DEMO (simulated sensor data)</p><table width=100% style="border-collapse:collapse;font-size:14px"><tr><th align=left>Parameter</th><th align=left>Reading</th><th align=left>Limit</th><th align=left>Status</th></tr>${a.params.map(p=>`<tr><td>${p[0]}</td><td>${p[1]} ${p[2]}</td><td>${p[4]}</td><td>${L[p[3]]}</td></tr>`).join("")}</table><p><b>Medium:</b> ${a.m[0]}<br><b>Screening:</b> ${a.v} – ${a.vt}</p>${a.recs.map(r=>`<p class=mut>• ${r}</p>`).join("")}${fixes(x).map(r=>`<p class=mut><b>${r[0]}</b>: ${r[1]}</p>`).join("")}<p class=mut>Disclaimer: screening only; not a certification of potability.</p><p class=noprint>Use this page’s Export → PDF (top menu) to save it as PDF.</p><button class="btn noprint" onclick="S.ov=null;render()">Close</button></div></div>`}
+if(o=="ai")return`<div class=ov onclick="if(event.target==this){S.ov=null;render()}"><div class=sheet><h2 style="margin-top:0">🤖 Aqua AI <span class=demo>RULE-BASED GUIDANCE</span></h2><p class=mut>Generated guidance from local rules, not a live AI.</p><div id=ch>${S.chat.map(m=>`<div class="msg ${m[0]}">${m[1]}</div>`).join("")}</div>${["Why is my water acidic?","What does high TDS mean?","Why is my water cloudy?","What should I test next?","How can wastewater be assessed for reuse?"].map(q=>`<button class=chip onclick="ask(this.textContent)">${q}</button>`).join("")}<div class=row style="margin-top:10px"><button class="btn s" onclick="S.ov=null;render()">Close</button></div></div></div>`;
+const k=o.slice(4),c=CATS[k];return`<div class=ov onclick="S.ov=null;render()"><div class=sheet><h2 style="margin-top:0">${c.i} ${c.n}</h2><p class=mut>${c.d}</p><p>pH ${c.ph.join("–")} · TDS ≤ ${c.tds} ppm · Turbidity ≤ ${c.tu} NTU</p><p class=mut>The device auto-detects the sample type when a test starts (simulated in demo).</p><button class=btn onclick="go('test')">Start test</button></div></div>`}
+function openAI(){S.ov="ai";render()}
+function ask(q){const x=S.res||S.hist[S.hist.length-1];let a;
+if(/acidic/i.test(q))a="Low pH is acidic. Common reasons include dissolved CO₂, acid rain, decaying organic matter, mining or industrial discharge, or a miscalibrated probe. pH alone cannot identify a specific contaminant. Recalibrate, retest, and look at the source.";
+else if(/TDS/i.test(q))a="TDS is the total of dissolved ions (salts, minerals). High values can come from geology, road salt, fertilizer runoff or effluent, but TDS cannot tell which minerals are present. Ion-specific lab tests are needed.";
+else if(/cloudy/i.test(q))a="Cloudiness (turbidity) means suspended particles such as silt, algae, organic matter or air bubbles. It does not show what the particles are or whether microbes are present. Let a sample settle and retest, and note that NTU values need validated calibration.";
+else if(/test next/i.test(q))a="Next steps depend on use. For drinking: microbiological tests (coliform/E. coli) and chemical tests (heavy metals, nitrate, pesticides) at an accredited lab. For lakes/rivers: nutrients, dissolved oxygen, BOD/COD. Also confirm sensor calibration."+(x?` Latest sample: ${x.id}.`:"");
+else a="Reuse assessment of wastewater depends on the intended use (irrigation, industrial, etc.) and local regulations. Screen pH, TDS and turbidity, then test BOD/COD, nutrients, salinity/SAR and pathogens at an accredited lab. Use validated treatment designed by professionals.";
+S.chat.push(["u",q],["a",a]);render()}
+function theme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem("aq_t",t)}catch(e){}}
+render();
+</script></body></html>
